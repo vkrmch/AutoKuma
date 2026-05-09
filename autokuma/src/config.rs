@@ -232,6 +232,15 @@ pub struct Config {
     /// Allow access to all env variables in templates, by default only variables starting with AUTOKUMA__ENV__ can be accessed.
     #[serde_inline_default(false)]
     pub insecure_env_access: bool,
+
+    /// When true (default) AutoKuma runs `db.clean(...)` at the top of each sync to drop sled
+    /// entries whose Kuma id is missing from the local websocket cache. That cache is racy:
+    /// after any add/edit, Kuma pushes a fresh `monitorList` event that wholesale overwrites
+    /// it, and `clean` reading mid-flicker wipes valid mappings → next cycle re-creates the
+    /// monitor → duplicates. Set to false to skip cleanup; orphaned sled entries are harmless
+    /// (they just won't match any live monitor on next sync).
+    #[serde_inline_default(true)]
+    pub cleanup_enabled: bool,
 }
 
 #[cfg(test)]
